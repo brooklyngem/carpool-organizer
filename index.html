@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carpool Organizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app" id="app">
+  <header class="topbar" id="topbar">
+    <button class="icon-btn leading" id="logoBtn" aria-label="Carpool Organizer">
+      <span class="material-symbols-rounded icon-fill" style="color: var(--md-sys-color-on-primary);">directions_car</span>
+    </button>
+    <h1>Carpool Organizer</h1>
+    <div class="actions">
+      <button class="icon-btn" id="overflowBtn" aria-label="More">
+        <span class="material-symbols-rounded">more_vert</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button id="tabPeople" role="tab" aria-selected="true" data-tab="people">
+      <span class="material-symbols-rounded">group</span>
+      <span>People</span>
+    </button>
+    <button id="tabTrip" role="tab" aria-selected="false" data-tab="trip">
+      <span class="material-symbols-rounded">directions_car</span>
+      <span>Car Group</span>
+    </button>
+  </nav>
+
+  <main>
+    <!-- People view -->
+    <section id="viewPeople">
+      <div class="people-summary" id="peopleSummary">
+        <span class="stat"><span class="material-symbols-rounded" style="font-size:18px">groups</span><span class="stat-value" id="statTotal">0</span><span class="stat-label">people</span></span>
+        <span class="stat"><span class="material-symbols-rounded" style="font-size:18px">directions_car</span><span class="stat-value" id="statDrivers">0</span><span class="stat-label">drivers/cars</span></span>
+        <span class="stat"><span class="material-symbols-rounded" style="font-size:18px">event_seat</span><span class="stat-value" id="statSeats">0</span><span class="stat-label">seats</span></span>
+      </div>
+
+      <div id="emptyPeople" class="empty" style="display: none;">
+        <span class="material-symbols-rounded">group_add</span>
+        <h3>No one yet</h3>
+        <p>Tap <b>Add person</b> to get started.<br>People you add will be remembered for next time.</p>
+      </div>
+
+      <div id="peopleList" class="list list-section"></div>
+
+      <div id="peopleListActions" class="trip-actions" style="margin-top: 16px; display: none;">
+        <button class="btn btn-outlined danger" id="btnClearPeople">
+          <span class="material-symbols-rounded">person_remove</span>
+          Clear People and Start Over
+        </button>
+      </div>
+
+      <div id="suggestSection" class="list-section" style="display:none;">
+        <div class="section-title">
+          <span class="material-symbols-rounded" style="font-size:18px">history</span>
+          <span>Suggested from past trips</span>
+          <span class="count" id="suggestCount"></span>
+        </div>
+        <div class="suggest-row" id="suggestRow"></div>
+        <p class="suggest-hint">Tap name to add people to the trip. Long-press or right-click a name to remove it from this list</p>
+      </div>
+    </section>
+
+    <!-- Trip view -->
+    <section id="viewTrip" style="display: none;">
+      <div id="tripEmpty" class="empty" style="display:none;">
+        <span class="material-symbols-rounded">directions_car</span>
+        <h3>Add people first</h3>
+        <p>Head to the <b>People</b> tab to add who's coming, then come back to assign cars.</p>
+      </div>
+
+      <div id="tripContent" style="display:none;">
+        <div class="trip-actions">
+          <button class="btn btn-filled" id="btnAutoAssign">
+            <span class="material-symbols-rounded">shuffle</span>
+            Auto-Assign
+          </button>
+          <button class="btn btn-outlined" id="btnAddCar">
+            <span class="material-symbols-rounded">add</span>
+            Add Car
+          </button>
+          <button class="btn btn-outlined danger" id="btnClearAssign">
+            <span class="material-symbols-rounded">delete</span>
+            Clear Groups and Start Over
+          </button>
+        </div>
+
+        <div class="assignment-summary" id="assignSummary" style="border-radius: 4px">
+          <span class="stat"><span class="material-symbols-rounded" style="font-size:18px">groups</span><span class="v">0</span> people</span>
+          <span class="stat"><span class="material-symbols-rounded" style="font-size:18px">directions_car</span><span class="v">0</span> cars</span>
+          <span class="stat"><span class="material-symbols-rounded" style="font-size:18px">event_seat</span><span class="v">0/0</span> seats</span>
+        </div>
+
+        <div class="cars-section-head">
+          <h2 id="unassignedHead">Unassigned (0)</h2>
+        </div>
+        <div class="card unassigned-strip" id="unassignedZone" data-car-id="__unassigned__" style="border-radius: 4px">
+          <span class="empty-slot-msg" style="color:var(--md-sys-color-on-surface-variant); font-size:13px;">No one in trip yet</span>
+        </div>
+
+        <div class="cars-section-head">
+          <h2>Cars</h2>
+        </div>
+        <div class="cars-grid" id="carsGrid">
+          <button class="add-car-card" id="btnAddCar2">
+            <span class="material-symbols-rounded">add</span>
+            Add Another Car
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button class="fab" id="fab" aria-label="Add person">
+    <span class="material-symbols-rounded">person_add</span>
+    <span id="fabLabel">Add Person</span>
+  </button>
+</div>
+
+<!-- Person dialog (Add / Edit) -->
+<div class="scrim" id="scrim"></div>
+
+<div class="dialog" id="personDialog" role="dialog" aria-modal="true">
+  <div class="dialog-header">
+    <div class="dialog-title" id="personDialogTitle">Add Person</div>
+  </div>
+  <div class="dialog-body">
+    <div class="field field-outlined">
+      <input class="field-input" id="fName" placeholder=" " autocomplete="off">
+      <label class="field-label" for="fName">Name</label>
+    </div>
+
+    <div class="toggle-row">
+      <div class="label">
+        <div class="primary">Has a car</div>
+        <div class="secondary">They'll be a driver on this trip</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="fDriver">
+        <span class="switch-track"></span>
+        <span class="switch-thumb"></span>
+      </label>
+    </div>
+
+    <div class="capacity-row" id="capacityRow">
+      <div class="label">
+        <div class="primary">Passengers their car fits</div>
+        <div class="secondary">Not counting the driver</div>
+      </div>
+      <div class="stepper">
+        <button class="stepper-btn" id="capMinus" aria-label="Decrease"><span class="material-symbols-rounded">remove</span></button>
+        <span class="stepper-value" id="capValue">3</span>
+        <button class="stepper-btn" id="capPlus" aria-label="Increase"><span class="material-symbols-rounded">add</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="dialog-actions">
+    <button class="btn btn-text danger" id="btnDeletePerson" style="margin-right:auto; display:none;">Remove From History</button>
+    <button class="btn btn-text" id="btnCancelPerson">Cancel</button>
+    <button class="btn btn-text" id="btnSavePerson">Save</button>
+  </div>
+</div>
+
+<!-- Add car (pick driver) dialog -->
+<div class="dialog" id="addCarDialog" role="dialog" aria-modal="true">
+  <div class="dialog-header">
+    <div class="dialog-title">Add a car</div>
+  </div>
+  <div class="dialog-body">
+    <p class="t-body" style="margin: 0;">Pick someone in the trip to be the driver, or add a new driver from the People tab.</p>
+    <div id="addCarPicker" class="list" style="margin: 0 -16px;"></div>
+  </div>
+  <div class="dialog-actions">
+    <button class="btn btn-text" id="btnCancelAddCar">Cancel</button>
+  </div>
+</div>
+
+<!-- Confirm dialog -->
+<div class="dialog" id="confirmDialog" role="dialog" aria-modal="true">
+  <div class="dialog-header">
+    <div class="dialog-title" id="confirmTitle">Are you sure?</div>
+  </div>
+  <div class="dialog-body">
+    <p class="t-body" id="confirmBody" style="margin:0;"></p>
+  </div>
+  <div class="dialog-actions">
+    <button class="btn btn-text" id="confirmCancel">Cancel</button>
+    <button class="btn btn-text" id="confirmOk">Confirm</button>
+  </div>
+</div>
+
+<!-- Move-to-car bottom sheet -->
+<div class="bottomsheet" id="moveSheet">
+  <div class="grip"></div>
+  <h3 id="moveSheetTitle">Move to car</h3>
+  <div class="list" id="moveSheetList"></div>
+</div>
+
+<!-- Overflow menu -->
+<div class="menu" id="overflowMenu">
+  <button class="menu-item" id="menuClearTrip">
+    <span class="material-symbols-rounded">restart_alt</span>
+    Reset Current Trip
+  </button>
+  <button class="menu-item danger" id="menuClearAll">
+    <span class="material-symbols-rounded">delete_forever</span>
+    Clear All Data
+  </button>
+</div>
+
+<!-- Snackbar -->
+<div class="snackbar" id="snackbar">
+  <span id="snackbarMsg"></span>
+  <button class="action" id="snackbarAction" style="display:none;"></button>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
