@@ -21,6 +21,9 @@
     </button>
     <h1>Carpool Organizer</h1>
     <div class="actions">
+      <button class="icon-btn" id="helpBtn" aria-label="Help">
+        <span class="material-symbols-rounded">help</span>
+      </button>
       <button class="icon-btn" id="overflowBtn" aria-label="More">
         <span class="material-symbols-rounded">more_vert</span>
       </button>
@@ -41,6 +44,38 @@
   <main>
     <!-- People view -->
     <section id="viewPeople">
+      <!-- Inline Add Person Form -->
+      <div class="add-person-section">
+        <div class="add-person-form">
+          <div class="add-person-name-row">
+            <div class="field field-outlined">
+              <input class="field-input" id="inlineName" placeholder=" " autocomplete="off">
+              <label class="field-label" for="inlineName">Name</label>
+            </div>
+            <button class="btn" id="inlineAddBtn">Add</button>
+          </div>
+          <div class="add-person-controls">
+            <div class="driver-and-capacity">
+              <div class="driver-section">
+                <div class="toggle-label">Driver</div>
+                <label class="switch">
+                  <input type="checkbox" id="inlineDriver">
+                  <span class="switch-track"></span>
+                  <span class="switch-thumb"></span>
+                </label>
+              </div>
+              <div class="capacity-section" id="inlineCapacitySection" style="display:none;">
+                <div class="capacity-label">Seats</div>
+                <button class="stepper-btn" id="inlineCapMinus" aria-label="Decrease"><span class="material-symbols-rounded">remove</span></button>
+                <span class="stepper-value" id="inlineCapValue">3</span>
+                <button class="stepper-btn" id="inlineCapPlus" aria-label="Increase"><span class="material-symbols-rounded">add</span></button>
+                <div class="capacity-helper" id="inlineCapacityHelper" style="display:none;">Not including the driver</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="people-summary" id="peopleSummary">
         <span class="stat"><span class="material-symbols-rounded" style="font-size:18px">groups</span><span class="stat-value" id="statTotal">0</span><span class="stat-label">people</span></span>
         <span class="stat"><span class="material-symbols-rounded" style="font-size:18px">directions_car</span><span class="stat-value" id="statDrivers">0</span><span class="stat-label">drivers/cars</span></span>
@@ -57,8 +92,8 @@
 
       <div id="peopleListActions" class="trip-actions" style="margin-top: 16px; display: none;">
         <button class="btn btn-outlined danger" id="btnClearPeople">
-          <span class="material-symbols-rounded">person_remove</span>
-          Clear People and Start Over
+          <span class="material-symbols-rounded">delete</span>
+          Start Over
         </button>
       </div>
 
@@ -93,7 +128,7 @@
           </button>
           <button class="btn btn-outlined danger" id="btnClearAssign">
             <span class="material-symbols-rounded">delete</span>
-            Clear Groups and Start Over
+            Start Over
           </button>
         </div>
 
@@ -123,9 +158,9 @@
     </section>
   </main>
 
-  <button class="fab" id="fab" aria-label="Add person">
-    <span class="material-symbols-rounded">person_add</span>
-    <span id="fabLabel">Add Person</span>
+  <button class="fab" id="fab" aria-label="Make Car Group">
+    <span class="material-symbols-rounded">directions_car</span>
+    <span id="fabLabel">Make Car Group</span>
   </button>
 </div>
 
@@ -201,6 +236,59 @@
   </div>
 </div>
 
+<!-- Help dialog -->
+<div class="dialog" id="helpDialog" role="dialog" aria-modal="true">
+  <div class="dialog-header">
+    <div class="dialog-title">How to Use Carpool Organizer</div>
+  </div>
+  <div class="dialog-body">
+    <div class="help-content">
+      <h3>Getting Started</h3>
+      <p>Welcome to Carpool Organizer! This app helps you organize carpools by managing people, drivers, and car assignments.</p>
+      
+      <h3>People Tab</h3>
+      <div class="help-section">
+        <h4>Adding People</h4>
+        <p>Use the form at the top to quickly add people:</p>
+        <ul>
+          <li><strong>Name</strong>: Enter the person's name</li>
+          <li><strong>Driver</strong>: Toggle if they have a car</li>
+          <li><strong>Seats</strong>: Set how many passengers their car holds (not including the driver)</li>
+        </ul>
+        
+        <h4>Smart Suggestions</h4>
+        <p>People from previous trips appear as suggestions. Tap to add them, or right-click/long-press to remove them from history.</p>
+        
+      </div>
+      
+      <h3>Car Group Tab</h3>
+      <div class="help-section">
+        <h4>Auto-Assignment</h4>
+        <p>Click "Auto-Assign" to automatically distribute passengers among available drivers. If there aren't enough seats, you'll see a notification.</p>
+        
+        <h4>Manual Adjustments</h4>
+        <p>Tap a person's name to move them to a different car, or drag and drop people between cars to manually reorganize assignments. You can also add more cars or remove existing ones.</p>
+        
+        <h4>Unassigned People</h4>
+        <p>People without car assignments appear in the "Unassigned" section. You can add more cars or adjust capacities to accommodate them.</p>
+      </div>
+      
+      
+      <h3>Tips</h3>
+      <div class="help-section">
+        <ul>
+          <li>All data is automatically saved in your browser only - it's never sent to any servers</li>
+          <li>Driver capacity is for passengers only (not including the driver)</li>
+          <li>Use the "Clear People and Start Over" button to reset the current trip</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="dialog-actions">
+    <button class="btn btn-text" id="btnCloseHelp">Close</button>
+  </div>
+</div>
+
 <!-- Move-to-car bottom sheet -->
 <div class="bottomsheet" id="moveSheet">
   <div class="grip"></div>
@@ -210,6 +298,10 @@
 
 <!-- Overflow menu -->
 <div class="menu" id="overflowMenu">
+  <button class="menu-item" id="menuHelp">
+    <span class="material-symbols-rounded">help</span>
+    Help
+  </button>
   <button class="menu-item" id="menuClearTrip">
     <span class="material-symbols-rounded">restart_alt</span>
     Reset Current Trip

@@ -100,8 +100,18 @@
     $("#tabTrip").setAttribute("aria-selected", tab === "trip");
     $("#viewPeople").style.display = tab === "people" ? "" : "none";
     $("#viewTrip").style.display = tab === "trip" ? "" : "none";
-    $("#fabLabel").textContent = tab === "people" ? "Add Person" : "Add Person";
-    // FAB always adds a person — easiest entry point
+    
+    // Update FAB based on current tab
+    if (tab === "people") {
+      $("#fabLabel").textContent = "Make Car Group";
+      $("#fab").setAttribute("aria-label", "Make Car Group");
+      $("#fab").innerHTML = '<span class="material-symbols-rounded">directions_car</span><span id="fabLabel">Make Car Group</span>';
+    } else {
+      $("#fabLabel").textContent = "Add Person";
+      $("#fab").setAttribute("aria-label", "Add Person");
+      $("#fab").innerHTML = '<span class="material-symbols-rounded">person_add</span><span id="fabLabel">Add Person</span>';
+    }
+    
     render();
   }
   $("#tabPeople").addEventListener("click", () => setTab("people"));
@@ -668,6 +678,62 @@
   $("#capPlus").addEventListener("click", () => { if (capacityValue < 8) { capacityValue++; renderCapacity(); } });
 
   $("#btnCancelPerson").addEventListener("click", () => closeDialog("personDialog"));
+
+  // Inline Add Person functionality
+  let inlineCapacityValue = 3;
+  const renderInlineCapacity = () => $("#inlineCapValue").textContent = inlineCapacityValue;
+  renderInlineCapacity();
+
+  $("#inlineDriver").addEventListener("change", (e) => {
+    $("#inlineCapacitySection").style.display = e.target.checked ? "flex" : "none";
+    $("#inlineCapacityHelper").style.display = e.target.checked ? "block" : "none";
+  });
+
+  $("#inlineCapMinus").addEventListener("click", () => { if (inlineCapacityValue > 1) { inlineCapacityValue--; renderInlineCapacity(); } });
+  $("#inlineCapPlus").addEventListener("click", () => { if (inlineCapacityValue < 8) { inlineCapacityValue++; renderInlineCapacity(); } });
+
+  $("#inlineAddBtn").addEventListener("click", () => {
+    const name = $("#inlineName").value.trim();
+    if (!name) { $("#inlineName").focus(); return; }
+    const isDriver = $("#inlineDriver").checked;
+    const capacity = isDriver ? inlineCapacityValue : 0;
+
+    // Find existing by case-insensitive name match
+    const existing = Object.values(state.directory).find(x => x.name.toLowerCase() === name.toLowerCase());
+    let person;
+    if (existing) {
+      existing.name = name;
+      existing.isDriver = isDriver;
+      existing.capacity = capacity;
+      person = existing;
+    } else {
+      person = { id: uid(), name, isDriver, capacity };
+      state.directory[person.id] = person;
+    }
+    // Add to current trip
+    if (!state.trip.personIds.includes(person.id)) {
+      state.trip.personIds.unshift(person.id);
+    }
+    saveState();
+    render();
+    showSnackbar(`Added ${name}.`);
+
+    // Reset inline form
+    $("#inlineName").value = "";
+    $("#inlineDriver").checked = false;
+    $("#inlineCapacityRow").style.display = "none";
+    inlineCapacityValue = 3;
+    renderInlineCapacity();
+  });
+
+  // Enter key in inline name field adds person
+  $("#inlineName").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      $("#inlineAddBtn").click();
+    }
+  });
+
   $("#btnSavePerson").addEventListener("click", () => {
     const name = $("#fName").value.trim();
     if (!name) { $("#fName").focus(); return; }
@@ -714,7 +780,7 @@
       }
       // Add to trip if not yet
       if (!isInTrip(person.id)) {
-        state.trip.personIds.push(person.id);
+        state.trip.personIds.unshift(person.id);
       }
       saveState();
       closeDialog("personDialog");
@@ -743,7 +809,7 @@
    *  ADD/REMOVE FROM TRIP
    * ========================================================= */
   function addExistingToTrip(personId) {
-    if (!isInTrip(personId)) state.trip.personIds.push(personId);
+    if (!isInTrip(personId)) state.trip.personIds.unshift(personId);
     saveState();
     render();
     const p = getPerson(personId);
@@ -760,7 +826,7 @@
     saveState();
     render();
     showSnackbarUndo(`Removed ${p.name} from trip.`, () => {
-      state.trip.personIds.push(personId);
+      state.trip.personIds.unshift(personId);
       saveState(); render();
     });
   }
@@ -947,6 +1013,10 @@
     if (!$("#overflowMenu").contains(e.target)) closeOverflowMenu();
   }
   function closeOverflowMenu() { $("#overflowMenu").classList.remove("open"); }
+  $("#menuHelp").addEventListener("click", () => {
+    closeOverflowMenu();
+    openDialog("helpDialog");
+  });
   $("#menuClearTrip").addEventListener("click", () => {
     closeOverflowMenu();
     confirm("Reset Current Trip?", "People will be cleared from this trip but kept in history. Cars and assignments will be removed.", "Reset", () => {
@@ -961,6 +1031,8 @@
       saveState(); render(); showSnackbar("All data cleared.");
     });
   });
+  $("#helpBtn").addEventListener("click", () => openDialog("helpDialog"));
+  $("#btnCloseHelp").addEventListener("click", () => closeDialog("helpDialog"));
 
   /* =========================================================
    *  SNACKBAR
@@ -1015,7 +1087,13 @@
   /* =========================================================
    *  FAB
    * ========================================================= */
-  $("#fab").addEventListener("click", () => openPersonDialog(null));
+  $("#fab").addEventListener("click", () => {
+  if (currentTab === "people") {
+    setTab("trip");
+  } else {
+    openPersonDialog(null);
+  }
+});
 
   $("#btnClearPeople").addEventListener("click", () => {
     if (state.trip.personIds.length === 0) {

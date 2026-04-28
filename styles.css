@@ -554,6 +554,74 @@ main { padding: 16px 16px 120px; background: #ffffff; flex: 1; }
   opacity: 0.8;
 }
 
+/* Inline Add Person Form */
+.add-person-section {
+  margin-bottom: 16px;
+}
+.add-person-form {
+  background: white;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.add-person-name-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.add-person-name-row .field {
+  flex: 1;
+}
+.add-person-name-row .btn {
+  align-self: center;
+  margin-top: 6px;
+}
+.add-person-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.driver-and-capacity {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.driver-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.capacity-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.toggle-label {
+  font-size: 14px;
+  color: var(--md-sys-color-on-surface);
+  font-weight: 500;
+}
+.add-person-controls .capacity-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.capacity-helper {
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+  margin-left: 12px;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+.add-person-controls .stepper-btn {
+  width: 32px; height: 32px;
+}
+.add-person-controls .stepper-value {
+  min-width: 24px; text-align: center;
+  font-size: 14px;
+}
+
 /* People list summary card top — matches assignment-summary style */
 .people-summary {
   display: flex; gap: 12px; padding: 12px 16px;
@@ -875,16 +943,11 @@ main { padding: 16px 16px 120px; background: #ffffff; flex: 1; }
   .avatar { width: 38px; height: 38px; font-size: 15px; }
   .avatar.driver::after { width: 16px; height: 16px; font-size: 11px; }
 
-  /* FAB — circular icon-only on mobile */
+  /* FAB — keep label visible on mobile */
   .fab {
     right: 16px;
     bottom: 16px;
-    width: 56px; height: 56px;
-    padding: 0;
-    border-radius: 16px;
-    justify-content: center;
   }
-  .fab #fabLabel { display: none; }
 
   /* Trip toolbar — full-width stacked actions */
   .trip-actions { gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
@@ -939,6 +1002,52 @@ main { padding: 16px 16px 120px; background: #ffffff; flex: 1; }
   .dialog-actions { padding: 16px 16px 20px; flex-wrap: wrap; }
   .dialog-actions .btn { height: 44px; }
   #btnDeletePerson { flex: 1 1 100%; margin: 0 0 4px 0 !important; order: -1; text-align: left; justify-content: flex-start; }
+
+  /* Help dialog */
+  .help-content {
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  .help-content h3 {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--md-sys-color-on-surface);
+    margin: 20px 0 12px 0;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--md-sys-color-outline);
+  }
+  .help-content h3:first-child {
+    margin-top: 0;
+  }
+  .help-content h4 {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--md-sys-color-on-surface);
+    margin: 16px 0 8px 0;
+  }
+  .help-content p {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--md-sys-color-on-surface-variant);
+    margin: 8px 0;
+  }
+  .help-content ul {
+    margin: 8px 0 8px 20px;
+    padding: 0;
+  }
+  .help-content li {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--md-sys-color-on-surface-variant);
+    margin: 4px 0;
+  }
+  .help-content strong {
+    color: var(--md-sys-color-on-surface);
+    font-weight: 500;
+  }
+  .help-section {
+    margin-bottom: 16px;
+  }
 
   /* Bottom sheet — tighter */
   .bottomsheet { padding-bottom: 16px; }
